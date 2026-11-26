@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Render docker-compose.yml from sandbox.yaml and drive the sandbox container."""
 import getpass
+import fnmatch
 import os
 import shlex
 import shutil
@@ -115,6 +116,31 @@ def smartcard_devices():
     return devices
 
 
+ESP_MASK_PATTERNS = (
+    "uinput", "uhid", "rfkill", "kvm", "vhost-*", "fuse", "cuse",
+    "net", "udmabuf", "kmsg", "fb*", "dri", "bus", "input", "snd",
+    "dma_heap", "pts", "shm", "mqueue", "hugepages", "console",
+    "mem", "kmem", "port", "hwrng", "rtc*", "watchdog*", "tpm*",
+    "tee*", "vfio", "ppp", "bsg", "char", "block", "disk", "mapper",
+    "loop*", "md*", "nvme*", "sd*", "sg*", "drm_*",
+    "video*", "media*", "hidraw*", "ttyUSB*", "nvidia*", "kfd",
+)
+
+
+def esp_masks():
+    """Compose volumes that hide non-ESP host devices inside /host-dev."""
+    empty = "./sandbox_home/.esp-empty"
+    masks = []
+    for dev in Path("/dev").iterdir():
+        if dev.is_symlink() or not any(
+            fnmatch.fnmatch(dev.name, pattern) for pattern in ESP_MASK_PATTERNS
+        ):
+            continue
+        source = empty if dev.is_dir() else "/dev/null"
+        masks.append(f"{source}:/host-dev/{dev.name}")
+    return masks
+
+
 def seed_config():
     if os.path.exists(CONFIG):
         return
@@ -162,12 +188,15 @@ def build_service(config, dockerfile=None):
     if dockerfile:
         service["build"]["dockerfile"] = dockerfile
     deep_merge(service, config.get("base"))
+    features = config.get("features", [])
     feature_sets = config.get("feature_sets", {})
-    for name in config.get("features", []):
+    for name in features:
         deep_merge(service, feature_sets.get(name, {}))
-    if "yubikey" in config.get("features", []):
+    if "yubikey" in features:
         devices = service.get("devices", [])
         service["devices"] = devices + [d for d in smartcard_devices() if d not in devices]
+    if "esp" in features:
+        service["volumes"] = service.get("volumes", []) + esp_masks()
     mounts = [expand_mount(m) for m in config.get("mounts", [])]
     if mounts:
         service["volumes"] = service.get("volumes", []) + mounts

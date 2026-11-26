@@ -1,0 +1,4 @@
+# Grant the active seat user rw on the ESP USB-Serial-JTAG tty. The rootless
+# keep-id sandbox runs as the same uid, so the ACL is what lets it open the tty
+# through /host-dev. Add bridge VIDs (1a86, 10c4, 0403) only when needed.
+SUBSYSTEM=="tty", KERNEL=="ttyACM[0-9]*", ATTRS{idVendor}=="303a", TAG+="uaccess"

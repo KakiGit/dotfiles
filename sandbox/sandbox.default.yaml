@@ -20,7 +20,7 @@ base:
     docker:
       user: "${USER_UID}:${USER_GID}"
 
-features: [home, wayland, x11, audio, gpu, gpg, yubikey]
+features: [home, wayland, x11, audio, gpu, gpg, yubikey, esp]
 
 # Host paths mirrored into the container at the same path. A bare path uses the
 # same target and the "z" option; use {source, target, options} for full control.
@@ -78,6 +78,11 @@ feature_sets:
     devices: []
     volumes:
       - "./sandbox_home/.pcscd:/run/pcscd:z"
+  esp:
+    # Live host /dev view. sandbox.py masks non-ESP device nodes inside
+    # /host-dev; the ESP tty stays reachable without recreating the container.
+    volumes:
+      - "/dev:/host-dev"
   gpu:
     runtimes:
       podman:
