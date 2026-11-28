@@ -296,43 +296,90 @@ _add_host() {
     echo "Commit .sops.yaml, hosts/${id}/pubkey, salt.sops.yaml and index.sops.json"
 }
 
+_select_admin_identity() {
+    local admin_key="${SOPS_AGE_KEY_FILE%/*}/admin-keys.txt"
+
+    if [[ -f "${ADMIN_IDENTITY_FILE}" ]]; then
+        _require_bins age-plugin-yubikey
+        _admin_identity="${ADMIN_IDENTITY_FILE}"
+    elif [[ -f "${admin_key}" ]]; then
+        chmod 600 "${admin_key}"
+        _admin_identity="${admin_key}"
+    else
+        return 1
+    fi
+}
+
 _register_host() {
-    local admin_key="${SOPS_AGE_KEY_FILE%/*}/admin-keys.txt" identity host_pub
+    local host_pub
 
     if _host_id &> /dev/null; then
         echo "Host ${HOST} is already registered"
         return 0
     fi
 
-    if [[ -f "${ADMIN_IDENTITY_FILE}" ]]; then
-        identity="${ADMIN_IDENTITY_FILE}"
-        _require_bins age-plugin-yubikey
-    elif [[ -f "${admin_key}" ]]; then
-        identity="${admin_key}"
-        chmod 600 "${admin_key}"
-    else
+    if ! _select_admin_identity; then
         echo "Host ${HOST} is not registered yet and no admin identity was found." >&2
         echo "Plug in an enrolled YubiKey and run:" >&2
         echo "  age-plugin-yubikey --identity > ${ADMIN_IDENTITY_FILE}" >&2
-        echo "or place the admin key at ${admin_key} (removed after registration)." >&2
+        echo "or place the admin key at ${SOPS_AGE_KEY_FILE%/*}/admin-keys.txt (removed after registration)." >&2
         exit 1
     fi
 
     _require_bins python3
 
-    echo "Registering host ${HOST} using ${identity}..."
+    echo "Registering host ${HOST} using ${_admin_identity}..."
     _bootstrap_identity
     host_pub="$(age-keygen -y "${SOPS_AGE_KEY_FILE}")"
 
     (
-        export SOPS_AGE_KEY_FILE="${identity}"
+        export SOPS_AGE_KEY_FILE="${_admin_identity}"
         _add_host "${HOST}" "${host_pub}"
     )
 
-    if [[ "${identity}" == "${admin_key}" ]]; then
-        shred -u "${admin_key}" 2> /dev/null || rm -f "${admin_key}"
-        echo "Admin key removed from ${admin_key}"
+    if [[ "${_admin_identity}" != "${ADMIN_IDENTITY_FILE}" ]]; then
+        shred -u "${_admin_identity}" 2> /dev/null || rm -f "${_admin_identity}"
+        echo "Admin key removed from ${_admin_identity}"
     fi
+}
+
+_rekey_host() {
+    local hostname="${1:-${HOST}}"
+    local host_key="${SOPS_AGE_KEY_FILE}"
+    local id pub file
+
+    _require_bins python3
+
+    if ! _select_admin_identity; then
+        echo "No admin identity found for re-keying ${hostname}." >&2
+        exit 1
+    fi
+
+    if ! id="$(
+        export SOPS_AGE_KEY_FILE="${_admin_identity}"
+        _host_id "${hostname}"
+    )"; then
+        echo "Could not resolve host '${hostname}' (salt is not decryptable)." >&2
+        exit 1
+    fi
+
+    if [[ ! -d "${HOSTS_DIR}/${id}" ]]; then
+        echo "Host '${hostname}' (${id}) is not registered; use add-host or register-host." >&2
+        exit 1
+    fi
+
+    _bootstrap_identity
+    pub="$(age-keygen -y "${host_key}")"
+
+    (
+        export SOPS_AGE_KEY_FILE="${_admin_identity}"
+        _add_host "${hostname}" "${pub}"
+        while IFS= read -r -d '' file; do
+            _sops updatekeys --yes "${file}"
+        done < <(find "${HOSTS_DIR}/${id}" -type f -name '*.sops' -print0)
+    )
+
+    echo "Re-keyed hosts/${id} to ${pub}."
 }
 
 _scaffold() {
@@ -632,6 +679,10 @@ case "${1:-}" in
         _require_sops
         _register_host
         ;;
+    rekey-host)
+        _require_sops
+        _rekey_host "${2:-}"
+        ;;
     scaffold)
         _require_sops
         _scaffold "${2:-}"
@@ -655,7 +706,7 @@ case "${1:-}" in
         _secure_admin_key "${2:-}"
         ;;
     *)
-        echo "Usage: setup.sh [host-id|host-overlay|register-host|bootstrap-identity|scaffold <path>|add-host <hostname> <age-pubkey>|gen-sops-config|enroll-yubikey [admin-key]|secure-admin-key <outfile>]" >&2
+        echo "Usage: setup.sh [host-id|host-overlay|register-host|bootstrap-identity|scaffold <path>|add-host <hostname> <age-pubkey>|rekey-host [hostname]|gen-sops-config|enroll-yubikey [admin-key]|secure-admin-key <outfile>]" >&2
         exit 1
         ;;
 esac

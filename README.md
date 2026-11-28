@@ -23,6 +23,7 @@ fish, `source`/`config-file` for zsh/tmux/ghostty). Only apps selected via
 - `sops-edit.sh <app/path>` — edit a host file in `$EDITOR`; re-encrypts it and redeploys to `~/.config/`
 - `setup.sh bootstrap-identity` — generate this machine's age key
 - `setup.sh add-host <hostname> <age-pubkey>` — register a machine (admin)
+- `setup.sh rekey-host [hostname]` — re-key an existing host to this machine's key after a reinstall (admin)
 - `setup.sh gen-sops-config` — regenerate `.sops.yaml` (admin)
 - `setup.sh enroll-yubikey [admin-key]` — enroll a YubiKey as an admin identity (admin)
 - `setup.sh secure-admin-key [outfile]` — encrypt the admin key for offline storage
@@ -44,6 +45,21 @@ Or, on the new machine alone, using the admin identity:
    instructions instead.
 3. Commit and push the registration (`git -C ~/dotfiles add -A && git commit
    && git push`) so other machines can encrypt to this one.
+
+### Reinstalling a host
+
+If a machine is reinstalled but keeps its hostname, its old age key is gone and
+it can no longer decrypt its own files. On the reinstalled machine, plug in an
+enrolled YubiKey, regenerate the local identity if needed (see above), and run:
+
+```
+setup.sh rekey-host
+```
+
+It generates a new host key if needed, rewrites `hosts/<id>/pubkey`, and
+re-keys the host's existing files to the new key. The YubiKey (or a placed
+admin key) is used only to decrypt the old files; the host keeps using its own
+`keys.txt` afterwards. Commit and push the result.
 
 ### Secrets and keys
 
