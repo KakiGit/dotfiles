@@ -38,6 +38,11 @@ RUN git clone https://aur.archlinux.org/yay-bin.git /tmp/yay-bin && \
     (cd /tmp/yay-bin && makepkg -si --noconfirm) && \
     rm -rf /tmp/yay-bin
 
+# WeChat lives in /opt/wechat; bake it in so container recreation keeps it.
+# yay also pulls the hard dependency libvlc.
+RUN yay -S --noconfirm wechat-bin && \
+    rm -rf /home/${USERNAME}/.cache/yay
+
 ENV SANDBOX_IN_CONTAINER=1
 
 CMD ["/usr/bin/catatonit", "--", "/entrypoint.fish"]
