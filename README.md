@@ -18,27 +18,30 @@ fish, `source`/`config-file` for zsh/tmux/ghostty). Only apps selected via
 
 - `setup.sh host-id` — print this machine's derived id
 - `setup.sh host-overlay` — (re)apply this machine's decrypted config for the apps in `FEATURES`
-- `setup.sh register-host` — register this machine using the admin key placed at `~/.config/sops/age/admin-keys.txt` (the key is removed afterwards)
+- `setup.sh register-host` — register this machine using an enrolled YubiKey, or the admin key placed at `~/.config/sops/age/admin-keys.txt` (the key is removed afterwards)
 - `setup.sh scaffold <app/path>` — create a host file from a `.example` template
 - `sops-edit.sh <app/path>` — edit a host file in `$EDITOR`; re-encrypts it and redeploys to `~/.config/`
 - `setup.sh bootstrap-identity` — generate this machine's age key
 - `setup.sh add-host <hostname> <age-pubkey>` — register a machine (admin)
 - `setup.sh gen-sops-config` — regenerate `.sops.yaml` (admin)
+- `setup.sh enroll-yubikey [admin-key]` — enroll a YubiKey as an admin identity (admin)
 - `setup.sh secure-admin-key [outfile]` — encrypt the admin key for offline storage
 
 ### Adding a machine
 
 1. On the new machine run `setup.sh bootstrap-identity`, then send its public key.
-2. On a machine with the admin key run `setup.sh add-host <hostname> <age-pubkey>`.
+2. On a machine with the admin identity run `setup.sh add-host <hostname> <age-pubkey>`.
 3. On the new machine run `git pull && setup.sh`.
 
-Or, on the new machine alone, using the admin key:
+Or, on the new machine alone, using the admin identity:
 
-1. Place the admin key at `~/.config/sops/age/admin-keys.txt`.
+1. Plug in an enrolled YubiKey and make sure `~/.config/sops/age/admin-identity.txt`
+   exists (regenerate it from the plugged key if needed), or place the admin key
+   at `~/.config/sops/age/admin-keys.txt`.
 2. Run `setup.sh` (or `setup.sh register-host`). It generates this machine's
    key, registers itself against the salt/index, and shreds the admin key
-   when done. If the key is missing, `setup.sh` prints these instructions
-   instead.
+   when one was used. If no identity is available, `setup.sh` prints these
+   instructions instead.
 3. Commit and push the registration (`git -C ~/dotfiles add -A && git commit
    && git push`) so other machines can encrypt to this one.
 
@@ -49,6 +52,32 @@ Never commit plaintext. Keep the admin private key offline
 encrypted blob up offsite. Each machine holds only its own key at
 `~/.config/sops/age/keys.txt`; only that host and the admin key can read its
 directory.
+
+### YubiKey-backed admin key
+
+The admin identity can live inside a YubiKey via
+[`age-plugin-yubikey`](https://github.com/str4d/age-plugin-yubikey) (PIV,
+firmware >= 5.2.3, `pcscd` running, sops >= 3.10). Enroll each key with cached
+touch, passing the current admin key if it is not at the default path:
+
+```
+setup.sh enroll-yubikey [admin-key]
+```
+
+The recipient is appended to `admin.pub` and every encrypted file is re-keyed to
+include the YubiKey. The plugin identity is kept out of the repo at
+`~/.config/sops/age/admin-identity.txt` (it holds no secret, but reveals the
+YubiKey serial and slot). Regenerate it on any admin machine with the enrolled
+key plugged in:
+
+```
+age-plugin-yubikey --identity > ~/.config/sops/age/admin-identity.txt
+```
+
+The old admin key stays valid as the recovery key. Admin commands (`add-host`,
+`register-host`) pick up the local identity automatically. A host enrolling
+itself only needs the YubiKey plugged in during `register-host`; afterwards it
+uses its own `keys.txt` and the key can be unplugged.
 
 ### Sandboxes
 

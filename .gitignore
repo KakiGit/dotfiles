@@ -15,4 +15,5 @@ sandbox/*/Dockerfile.d/
 *.age
 keys.txt
 admin-keys.txt
+admin-identity.txt
 *.sops.tmp.*
