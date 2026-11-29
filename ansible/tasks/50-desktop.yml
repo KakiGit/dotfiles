@@ -1,0 +1,26 @@
+---
+- name: Harden ly
+  lineinfile:
+    path: /etc/ly/config.ini
+    regexp: "^{{ item.key }}\\s*="
+    line: "{{ item.key }} = {{ item.value }}"
+  loop:
+    - { key: allow_empty_password, value: 'false' }
+    - { key: clear_password, value: 'true' }
+    - { key: animation, value: 'none' }
+    - { key: save, value: 'true' }
+
+- name: Configure input method environment
+  lineinfile:
+    path: /etc/environment
+    create: true
+    regexp: "^{{ item.key }}="
+    line: "{{ item.key }}={{ item.value }}"
+  loop:
+    - { key: GTK_IM_MODULE, value: fcitx }
+    - { key: QT_IM_MODULE, value: fcitx }
+    - { key: XMODIFIERS, value: '@im=fcitx' }
+
+- name: Enable login manager
+  command: systemctl enable ly@tty2.service
+  changed_when: false

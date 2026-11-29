@@ -1,0 +1,7 @@
+packages_profile:
+  - amd-ucode
+  - mesa
+  - vulkan-radeon
+  - libva-mesa-driver
+  - nvidia-open
+  - nvidia-utils

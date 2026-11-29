@@ -1,0 +1,6 @@
+packages_profile:
+  - intel-ucode
+  - mesa
+  - vulkan-intel
+  - libva-intel-driver
+  - intel-media-driver

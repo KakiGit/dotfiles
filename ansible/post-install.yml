@@ -1,0 +1,42 @@
+---
+- name: Install optional packages
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - vars/packages_optional.yml
+  tasks:
+    - name: Install optional repo packages
+      community.general.pacman:
+        name: "{{ optional_pacman }}"
+        state: present
+      when: optional_pacman | length > 0
+
+    - block:
+        - name: Check for yay
+          command: pacman -Q yay
+          register: yay_check
+          changed_when: false
+          failed_when: false
+
+        - name: Clone yay
+          command: git clone https://aur.archlinux.org/yay.git /tmp/yay
+          args:
+            creates: /tmp/yay
+          become: true
+          become_user: "{{ user }}"
+          when: yay_check.rc != 0
+
+        - name: Build yay
+          command: makepkg -si --noconfirm
+          args:
+            chdir: /tmp/yay
+          become: true
+          become_user: "{{ user }}"
+          when: yay_check.rc != 0
+
+        - name: Install optional AUR packages
+          command: "yay -S --needed --noconfirm {{ optional_aur | join(' ') }}"
+          become: true
+          become_user: "{{ user }}"
+      when: optional_aur | length > 0

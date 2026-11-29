@@ -1,0 +1,38 @@
+---
+- name: Check Arch Linux
+  assert:
+    that: ansible_facts['os_family'] == 'Archlinux'
+    fail_msg: "This installer must run on Arch Linux."
+
+- name: Check UEFI
+  stat:
+    path: /sys/firmware/efi
+  register: efi
+
+- name: Require UEFI
+  assert:
+    that: efi.stat.exists
+    fail_msg: "Only UEFI systems are supported."
+
+- name: Check /boot mount
+  command: findmnt -n /boot
+  changed_when: false
+  failed_when: false
+  register: boot_mount
+
+- name: Require /boot mount
+  assert:
+    that: boot_mount.rc == 0
+    fail_msg: "/boot is not mounted."
+
+- name: Check identity values
+  assert:
+    that:
+      - hostname | length > 0
+      - user | length > 0
+      - timezone | length > 0
+      - locale | length > 0
+      - keymap | length > 0
+      - profile | length > 0
+      - features | length > 0
+    fail_msg: "identity.yml is incomplete."

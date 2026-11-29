@@ -17,3 +17,9 @@ keys.txt
 admin-keys.txt
 admin-identity.txt
 *.sops.tmp.*
+
+# installer state
+identity.yml
+credentials.env
+wifi.env
+ssh_keys.txt

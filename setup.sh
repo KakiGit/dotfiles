@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-DOTFILES_DIR="${HOME}/dotfiles"
+DOTFILES_DIR="${DOTFILES_DIR:-${HOME}/dotfiles}"
 REPO_URL="https://github.com/KakiGit/dotfiles"
 DEFAULT_FEATURES="vim,fish,starship,fzf"
 FEATURES="${FEATURES:-$DEFAULT_FEATURES}"
@@ -17,6 +17,7 @@ HOST_ID_LEN=16
 
 declare -A FEATURE_BINARIES=(
     [vim]="cmake make"
+    [nvim]="nvim"
     [fish]="fish"
     [starship]="starship"
     [fzf]="git"
@@ -29,8 +30,10 @@ declare -A FEATURE_BINARIES=(
     [terminator]="terminator"
     [i3blocks]="i3blocks"
     [ghostty]="ghostty"
+    [wofi]="wofi"
     [fcitx5]="fcitx5"
     [pulse]="pulseaudio pactl"
+    [pipewire]="pipewire pactl"
     [sandbox]="python3"
     [smb]="systemd-escape"
 )
@@ -127,7 +130,8 @@ _sops_decrypt_to() {
 }
 
 _host_overlay_enabled() {
-    [[ -z "${SANDBOX_IN_CONTAINER:-}" || -n "${DOTFILES_HOST_OVERLAY:-}" ]]
+    [[ -z "${SKIP_HOST_OVERLAY:-}" ]] &&
+        [[ -z "${SANDBOX_IN_CONTAINER:-}" || -n "${DOTFILES_HOST_OVERLAY:-}" ]]
 }
 
 _setup_host_overlay() {
@@ -343,6 +347,27 @@ _register_host() {
     fi
 }
 
+_enroll_host() {
+    _require_sops
+    _require_bins age-plugin-yubikey git
+
+    if [[ ! -f "${ADMIN_IDENTITY_FILE}" ]]; then
+        mkdir -p "$(dirname "${ADMIN_IDENTITY_FILE}")"
+        age-plugin-yubikey --identity > "${ADMIN_IDENTITY_FILE}"
+        chmod 600 "${ADMIN_IDENTITY_FILE}"
+    fi
+
+    _register_host
+
+    local id
+    id="$(_host_id)"
+    git -C "${DOTFILES_DIR}" add .sops.yaml salt.sops.yaml index.sops.json "hosts/${id}/pubkey"
+    echo "Staged registration for ${id}."
+    echo "Review and commit:"
+    echo "  git -C ${DOTFILES_DIR} commit -m 'register host ${id}'"
+    echo "  git -C ${DOTFILES_DIR} push"
+}
+
 _rekey_host() {
     local hostname="${1:-${HOST}}"
     local host_key="${SOPS_AGE_KEY_FILE}"
@@ -495,6 +520,7 @@ _check_binaries() {
 }
 
 _clone_dotfiles() {
+    [[ -n "${SKIP_DOTFILES_UPDATE:-}" ]] && return 0
     if [[ -d "${DOTFILES_DIR}" && ! -d "${DOTFILES_DIR}/.git" ]]; then
         echo "dotfiles directory exists at ${DOTFILES_DIR} but is not a git repo, skipping"
     else
@@ -603,9 +629,21 @@ _setup_i3blocks() {
     _git_clone_or_rebase "https://github.com/vivien/i3blocks-contrib.git" ~/.config/i3blocks-contrib
 }
 
+_setup_nvim() {
+    mkdir -p ~/.config
+    _link_config "${DOTFILES_DIR}/nvim" "${HOME}/.config/nvim"
+}
+
 _setup_ghostty() {
     mkdir -p ~/.config/ghostty/config.d
     ln -snf "${DOTFILES_DIR}/ghostty/config.ghostty" "${HOME}/.config/ghostty/config"
+}
+
+_setup_wofi() {
+    local config_dir="${HOME}/.config/wofi"
+    mkdir -p "${config_dir}"
+    _link_config "${DOTFILES_DIR}/wofi/style.css" "${config_dir}/style.css"
+    _scaffold_config "${DOTFILES_DIR}/wofi/config.example" "${config_dir}/config"
 }
 
 _setup_fcitx5() {
@@ -617,6 +655,10 @@ _setup_fcitx5() {
 _setup_pulse() {
     mkdir -p ~/.config/pulse
     ln -snf "${DOTFILES_DIR}/pulse/default.pa" "${HOME}/.config/pulse/default.pa"
+}
+
+_setup_pipewire() {
+    :
 }
 
 _setup_wechat() {
@@ -679,6 +721,9 @@ case "${1:-}" in
         _require_sops
         _register_host
         ;;
+    enroll-host)
+        _enroll_host
+        ;;
     rekey-host)
         _require_sops
         _rekey_host "${2:-}"
@@ -706,7 +751,7 @@ case "${1:-}" in
         _secure_admin_key "${2:-}"
         ;;
     *)
-        echo "Usage: setup.sh [host-id|host-overlay|register-host|bootstrap-identity|scaffold <path>|add-host <hostname> <age-pubkey>|rekey-host [hostname]|gen-sops-config|enroll-yubikey [admin-key]|secure-admin-key <outfile>]" >&2
+        echo "Usage: setup.sh [host-id|host-overlay|register-host|enroll-host|bootstrap-identity|scaffold <path>|add-host <hostname> <age-pubkey>|rekey-host [hostname]|gen-sops-config|enroll-yubikey [admin-key]|secure-admin-key <outfile>]" >&2
         exit 1
         ;;
 esac

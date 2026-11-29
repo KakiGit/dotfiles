@@ -1,0 +1,30 @@
+---
+- name: Use the iwd backend
+  copy:
+    content: "[device]\nwifi.backend=iwd\n"
+    dest: /etc/NetworkManager/conf.d/wifi_backend.conf
+    mode: '0644'
+
+- name: Create Wi-Fi profile
+  shell: |
+    umask 077
+    nmcli --offline connection add type wifi con-name "$WIFI_SSID" ifname "*" ssid "$WIFI_SSID" \
+      autoconnect yes -- wifi-sec.key-mgmt wpa-psk wifi-sec.psk "$WIFI_PASSWORD" \
+      ipv4.method auto ipv6.method auto \
+      > /etc/NetworkManager/system-connections/wifi.nmconnection
+    chmod 600 /etc/NetworkManager/system-connections/wifi.nmconnection
+  args:
+    creates: /etc/NetworkManager/system-connections/wifi.nmconnection
+  environment:
+    WIFI_SSID: "{{ wifi_ssid }}"
+    WIFI_PASSWORD: "{{ wifi_password }}"
+  no_log: true
+
+- name: Enable network services
+  command: systemctl enable NetworkManager NetworkManager-dispatcher NetworkManager-wait-online iwd
+  changed_when: false
+
+- name: Start NetworkManager
+  command: systemctl start NetworkManager
+  when: not (in_chroot | bool)
+  changed_when: false

@@ -1,0 +1,37 @@
+---
+- name: Copy dotfiles to the user
+  command: cp -a "{{ repo_dir }}" "{{ dotfiles_dir }}"
+  args:
+    creates: "{{ dotfiles_dir }}/.git"
+  when: repo_dir != dotfiles_dir
+
+- name: Fix dotfiles ownership
+  file:
+    path: "{{ dotfiles_dir }}"
+    state: directory
+    owner: "{{ user }}"
+    group: "{{ user }}"
+    recurse: true
+  when: repo_dir != dotfiles_dir
+
+- name: Apply dotfiles
+  command: bash ./setup.sh
+  args:
+    chdir: "{{ dotfiles_dir }}"
+  become: true
+  become_user: "{{ user }}"
+  environment:
+    HOME: "{{ target_home }}"
+    DOTFILES_DIR: "{{ dotfiles_dir }}"
+    DOTFILES_HOST: "{{ hostname }}"
+    FEATURES: "{{ features }}"
+    SKIP_HOST_OVERLAY: "1"
+    SKIP_DOTFILES_UPDATE: "1"
+
+- name: Create XDG user directories
+  command: xdg-user-dirs-update
+  become: true
+  become_user: "{{ user }}"
+  environment:
+    HOME: "{{ target_home }}"
+  changed_when: false

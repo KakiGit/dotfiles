@@ -1,0 +1,21 @@
+---
+- name: Install GRUB
+  command: grub-install --target=x86_64-efi --efi-directory=/boot --bootloader-id=GRUB
+  args:
+    creates: /boot/EFI/GRUB/grubx64.efi
+
+- name: Regenerate GRUB config
+  command: grub-mkconfig -o /boot/grub/grub.cfg
+  changed_when: false
+
+- name: Regenerate initramfs
+  command: mkinitcpio -P
+  changed_when: false
+
+- name: Generate SSH host keys
+  command: ssh-keygen -A
+  changed_when: false
+
+- name: Enable boot services
+  command: systemctl enable sshd.service bluetooth.service systemd-timesyncd.service pcscd.socket
+  changed_when: false

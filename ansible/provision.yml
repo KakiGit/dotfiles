@@ -1,0 +1,22 @@
+---
+- name: Provision Arch Linux host
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+    target_home: "/home/{{ user }}"
+    dotfiles_dir: "{{ target_home }}/dotfiles"
+  vars_files:
+    - vars/packages_core.yml
+    - "vars/profiles/{{ profile }}.yml"
+  tasks:
+    - import_tasks: tasks/00-preflight.yml
+    - import_tasks: tasks/20-packages.yml
+    - import_tasks: tasks/10-identity.yml
+    - import_tasks: tasks/30-network.yml
+    - import_tasks: tasks/40-audio.yml
+    - import_tasks: tasks/50-desktop.yml
+    - import_tasks: tasks/60-boot.yml
+    - import_tasks: tasks/70-dotfiles.yml
+    - import_tasks: tasks/90-verify.yml

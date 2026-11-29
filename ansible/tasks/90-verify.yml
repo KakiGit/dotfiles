@@ -1,0 +1,21 @@
+---
+- name: Check enabled services
+  command: "systemctl --root=/ is-enabled {{ item }}"
+  loop:
+    - sshd.service
+    - NetworkManager.service
+    - ly@tty2.service
+    - bluetooth.service
+    - systemd-timesyncd.service
+    - pcscd.socket
+  changed_when: false
+
+- name: Check Wi-Fi profile
+  stat:
+    path: /etc/NetworkManager/system-connections/wifi.nmconnection
+  register: wifi_profile
+
+- name: Require Wi-Fi profile
+  assert:
+    that: wifi_profile.stat.exists
+    fail_msg: "Wi-Fi profile was not created."

@@ -2,9 +2,13 @@
 # This file is NOT tracked by git; setup.sh copies it to
 # ~/.config/sway/config.d/monitor.conf on first run. Edit freely per machine.
 # The generic config in the repo includes everything in that directory.
+# For encrypted, host-specific settings use:
+#   setup.sh scaffold sway/config.d/monitor.conf
+#   sops-edit.sh sway/config.d/monitor.conf
 
 output "*" {
-    background "~/Downloads/cloud.jpg" fill
+    # background "~/Downloads/cloud.jpg" fill
+    background #1e1e2e solid_color
 }
 
 # Example: external 4K monitor with HiDPI scaling and a custom ICC profile.

@@ -1,0 +1,9 @@
+---
+- name: Upgrade system
+  command: pacman -Syu --noconfirm
+  changed_when: false
+
+- name: Install core packages
+  community.general.pacman:
+    name: "{{ packages_core + packages_profile }}"
+    state: present

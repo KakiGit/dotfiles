@@ -1,6 +1,8 @@
 if status is-interactive
     set -gx EDITOR nvim
-    set -gx nvm_default_version (string match --regex '^v[0-9]+\.[0-9]+\.[0-9]+$' (path basename $nvm_data/v*) | sort -V | tail -n1)
+    if set -q nvm_data
+        set -gx nvm_default_version (string match --regex '^v[0-9]+\.[0-9]+\.[0-9]+$' (path basename $nvm_data/v*) | sort -V | tail -n1)
+    end
 
     abbr --add nv "nvim"
     abbr --add lg "lazygit"
@@ -35,18 +37,30 @@ if status is-interactive
     fish_add_path $PYENV_ROOT/bin
     fish_add_path $HOME/.opencode/bin
     fish_add_path $HOME/.bun/bin
-    pyenv init - | source
-
-    fzf --fish | source
-
-    zoxide init fish | source
-
-    starship init fish | source
-
-
-    function fish_greeting
-        fastfetch
+    if command -q pyenv
+        pyenv init - | source
     end
-    test -n "$nvm_default_version"; and nvm use --silent $nvm_default_version
+
+    if command -q fzf
+        fzf --fish | source
+    end
+
+    if command -q zoxide
+        zoxide init fish | source
+    end
+
+    if command -q starship
+        starship init fish | source
+    end
+
+    if command -q fastfetch
+        function fish_greeting
+            fastfetch
+        end
+    end
+
+    if type -q nvm
+        test -n "$nvm_default_version"; and nvm use --silent $nvm_default_version
+    end
 
 end

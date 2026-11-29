@@ -1,0 +1,101 @@
+---
+- name: Set hostname
+  copy:
+    content: "{{ hostname }}\n"
+    dest: /etc/hostname
+    mode: '0644'
+
+- name: Add hostname to /etc/hosts
+  lineinfile:
+    path: /etc/hosts
+    regexp: '^127\.0\.1\.1\s+'
+    line: "127.0.1.1 {{ hostname }}"
+
+- name: Set timezone
+  file:
+    src: "/usr/share/zoneinfo/{{ timezone }}"
+    dest: /etc/localtime
+    state: link
+    force: true
+
+- name: Set locale
+  copy:
+    content: "LANG={{ locale }}\n"
+    dest: /etc/locale.conf
+    mode: '0644'
+
+- name: Set keymap
+  copy:
+    content: "KEYMAP={{ keymap }}\n"
+    dest: /etc/vconsole.conf
+    mode: '0644'
+
+- name: Enable locale
+  lineinfile:
+    path: /etc/locale.gen
+    regexp: '^#?{{ locale | regex_escape }} UTF-8'
+    line: "{{ locale }} UTF-8"
+
+- name: Generate locale
+  command: locale-gen
+  changed_when: false
+
+- name: Set hardware clock
+  command: hwclock --systohc
+  changed_when: false
+
+- name: Create user
+  user:
+    name: "{{ user }}"
+    shell: "{{ login_shell }}"
+    groups: wheel,video,render
+    append: true
+    create_home: true
+
+- name: Set user password
+  shell: |
+    printf '%s:%s\n' "{{ user }}" "{{ user_password }}" | chpasswd
+  when: user_password | length > 0
+  no_log: true
+
+- name: Set root password
+  shell: |
+    printf 'root:%s\n' "{{ root_password }}" | chpasswd
+  when: root_password | length > 0
+  no_log: true
+
+- name: Configure sudo
+  copy:
+    dest: "/etc/sudoers.d/10-{{ user }}"
+    content: "{{ user }} ALL=(ALL:ALL) {{ 'NOPASSWD: ' if sudo_nopasswd else '' }}ALL\n"
+    mode: '0440'
+    validate: 'visudo -cf %s'
+
+- name: Create ssh directory
+  file:
+    path: "/home/{{ user }}/.ssh"
+    state: directory
+    owner: "{{ user }}"
+    group: "{{ user }}"
+    mode: '0700'
+
+- name: Count ssh keys
+  command: grep -cvE '^\s*(#|$)' "{{ ssh_keys_file }}"
+  register: ssh_key_count
+  changed_when: false
+  failed_when: false
+
+- name: Install authorized keys
+  copy:
+    src: "{{ ssh_keys_file }}"
+    dest: "/home/{{ user }}/.ssh/authorized_keys"
+    owner: "{{ user }}"
+    group: "{{ user }}"
+    mode: '0600'
+  when: ssh_key_count.stdout | int > 0
+
+- name: Keep password login enabled
+  copy:
+    content: "PasswordAuthentication yes\n"
+    dest: /etc/ssh/sshd_config.d/99-arch-install.conf
+    mode: '0644'

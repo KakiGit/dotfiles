@@ -28,7 +28,11 @@ main() {
     rel="${rel%.sops}"
 
     local encrypted="${DOTFILES_DIR}/hosts/$(bash "${DOTFILES_DIR}/setup.sh" host-id)/${rel}.sops"
-    [[ -f "${encrypted}" ]] || die "${encrypted} not found; create it with: setup.sh scaffold ${rel}"
+    if [[ ! -f "${encrypted}" ]]; then
+        echo "${encrypted} not found; scaffolding ${rel}..."
+        bash "${DOTFILES_DIR}/setup.sh" scaffold "${rel}" ||
+            die "could not scaffold ${rel}; create a ${rel}.example template first"
+    fi
 
     local status=0
     sops "${encrypted}" || status=$?

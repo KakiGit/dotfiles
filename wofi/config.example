@@ -1,0 +1,10 @@
+# Copied to ~/.config/wofi/config on first run. Edit freely per machine.
+width=500
+height=400
+location=center
+show=drun
+prompt=Search
+gtk_dark=true
+insensitive=true
+allow_images=true
+image_size=24

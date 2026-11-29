@@ -2,6 +2,61 @@
 
 `bash -c "$(curl -fsSL https://raw.githubusercontent.com/KakiGit/dotfiles/refs/heads/master/setup.sh)"`
 
+## New Arch system provisioning
+
+Run this inside `arch-chroot` after partitioning, `pacstrap`, and `genfstab`:
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/KakiGit/dotfiles/master/arch-linux-install.sh)
+```
+
+The first run creates the installer workspace and exits:
+
+```text
+/root/arch-install/identity.yml
+/root/arch-install/credentials.env
+/root/arch-install/wifi.env
+/root/arch-install/ssh_keys.txt
+```
+
+Fill them, plug in an enrolled YubiKey, then run the same command again. The
+second run installs the core UX (NetworkManager + iwd, PipeWire, ly + sway,
+Waybar, Wofi, Ghostty, fish, tmux, nvim, fcitx5), configures GRUB/initramfs, applies
+the dotfiles, and registers the host. If the YubiKey is missing or not
+enrolled, it exits before reboot so you can replug and rerun.
+
+`wifi.env` must be exactly two lines:
+
+```text
+SSID=...
+PASSWORD=...
+```
+
+If it is missing or malformed, the installer prompts. Secrets stay in
+`/root/arch-install`, are mode `0600`, and are shredded after successful use.
+`identity.yml` and the template examples are not secrets; the real
+`identity.yml`, `credentials.env`, and `wifi.env` are gitignored.
+
+Useful modes:
+
+```bash
+# only retry host registration (YubiKey plugged, interactive TTY needed)
+bash <(curl -fsSL .../arch-linux-install.sh) --enroll-only
+
+# install the version-controlled optional package list after first boot
+bash <(curl -fsSL .../arch-linux-install.sh) --post-install
+```
+
+Optional apps live in `ansible/vars/packages_optional.yml`:
+
+```yaml
+optional_pacman: []
+optional_aur: []
+```
+
+The installer also supports a local/scp checkout; if `ansible/` is next to
+`arch-linux-install.sh`, it runs without downloading.
+
 ## Host-specific and encrypted config
 
 The repo is generic and public. Per-machine settings live in `hosts/<id>/`, where

@@ -1,0 +1,4 @@
+---
+- name: Enable PipeWire user units
+  command: systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service
+  changed_when: false

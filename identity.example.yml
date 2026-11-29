@@ -1,0 +1,11 @@
+hostname: "myhost"
+user: "user"
+timezone: "Europe/Helsinki"
+locale: "en_US.UTF-8"
+keymap: "us"
+profile: "laptop-intel"
+features: "vim,nvim,fish,starship,fzf,tmux,sway,waybar,ghostty,wofi,fcitx5,pipewire"
+sudo_nopasswd: true
+login_shell: "/usr/bin/bash"
+enroll_host: true
+wifi_file: "wifi.env"

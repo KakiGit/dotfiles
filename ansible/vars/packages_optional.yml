@@ -1,0 +1,12 @@
+optional_pacman: []
+# optional_pacman:
+#   - firefox
+#   - bitwarden
+#   - mpv
+#   - nautilus
+#   - yazi
+
+optional_aur: []
+# optional_aur:
+#   - brave-bin
+#   - visual-studio-code-bin
