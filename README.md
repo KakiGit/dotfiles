@@ -78,9 +78,10 @@ fish, `source`/`config-file` for zsh/tmux/ghostty). Only apps selected via
 - `sops-edit.sh <app/path>` — edit a host file in `$EDITOR`; re-encrypts it and redeploys to `~/.config/`
 - `setup.sh bootstrap-identity` — generate this machine's age key
 - `setup.sh add-host <hostname> <age-pubkey>` — register a machine (admin)
+- `setup.sh revoke-key <age_pub>` — remove an admin recipient and re-key every encrypted file (admin)
 - `setup.sh rekey-host [hostname]` — re-key an existing host to this machine's key after a reinstall (admin)
 - `setup.sh gen-sops-config` — regenerate `.sops.yaml` (admin)
-- `setup.sh enroll-yubikey [admin-key]` — enroll a YubiKey as an admin identity (admin)
+- `setup.sh enroll-yubikey [admin-identity] [serial]` — enroll a YubiKey as an admin identity (admin)
 - `setup.sh secure-admin-key [outfile]` — encrypt the admin key for offline storage
 
 ### Adding a machine
@@ -129,10 +130,11 @@ directory.
 The admin identity can live inside a YubiKey via
 [`age-plugin-yubikey`](https://github.com/str4d/age-plugin-yubikey) (PIV,
 firmware >= 5.2.3, `pcscd` running, sops >= 3.10). Enroll each key with cached
-touch, passing the current admin key if it is not at the default path:
+touch, passing the current admin identity if it is not at the default path and
+optionally the new key's serial:
 
 ```
-setup.sh enroll-yubikey [admin-key]
+setup.sh enroll-yubikey [admin-identity] [serial]
 ```
 
 The recipient is appended to `admin.pub` and every encrypted file is re-keyed to
@@ -149,6 +151,18 @@ The old admin key stays valid as the recovery key. Admin commands (`add-host`,
 `register-host`) pick up the local identity automatically. A host enrolling
 itself only needs the YubiKey plugged in during `register-host`; afterwards it
 uses its own `keys.txt` and the key can be unplugged.
+
+To retire a key, first make a surviving admin identity available (regenerate
+`admin-identity.txt` from that key and verify it decrypts `index.sops.json`),
+then revoke the recipient:
+
+```
+setup.sh revoke-key <age_pub>
+```
+
+This removes the recipient and re-keys every encrypted file. Do not reset the
+YubiKey until the command passes; commit `admin.pub`, `.sops.yaml`, and the
+re-keyed files afterwards.
 
 ### Sandboxes
 

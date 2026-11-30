@@ -303,10 +303,10 @@ _add_host() {
 _select_admin_identity() {
     local admin_key="${SOPS_AGE_KEY_FILE%/*}/admin-keys.txt"
 
-    if [[ -f "${ADMIN_IDENTITY_FILE}" ]]; then
+    if [[ -s "${ADMIN_IDENTITY_FILE}" ]]; then
         _require_bins age-plugin-yubikey
         _admin_identity="${ADMIN_IDENTITY_FILE}"
-    elif [[ -f "${admin_key}" ]]; then
+    elif [[ -s "${admin_key}" ]]; then
         chmod 600 "${admin_key}"
         _admin_identity="${admin_key}"
     else
@@ -351,7 +351,7 @@ _enroll_host() {
     _require_sops
     _require_bins age-plugin-yubikey git
 
-    if [[ ! -f "${ADMIN_IDENTITY_FILE}" ]]; then
+    if [[ ! -s "${ADMIN_IDENTITY_FILE}" ]]; then
         mkdir -p "$(dirname "${ADMIN_IDENTITY_FILE}")"
         age-plugin-yubikey --identity > "${ADMIN_IDENTITY_FILE}"
         chmod 600 "${ADMIN_IDENTITY_FILE}"
@@ -463,19 +463,27 @@ _update_all_keys() {
 }
 
 _enroll_yubikey() {
-    local admin_key="${1:-${SOPS_AGE_KEY_FILE%/*}/admin-keys.txt}"
-    local identity recipient
+    local identity_file="${1:-}" serial="${2:-}" identity recipient
+    local -a generate_args=(--generate --name dotfiles-admin --touch-policy cached)
 
     _require_sops
     _require_bins age-plugin-yubikey
 
-    if [[ ! -f "${admin_key}" ]]; then
-        echo "Place the current admin key at ${admin_key} before enrolling." >&2
+    if [[ -z "${identity_file}" ]]; then
+        if ! _select_admin_identity; then
+            echo "No admin identity found; pass one explicitly or place the admin key at ${SOPS_AGE_KEY_FILE%/*}/admin-keys.txt." >&2
+            exit 1
+        fi
+        identity_file="${_admin_identity}"
+    fi
+    if [[ ! -s "${identity_file}" ]]; then
+        echo "Admin identity ${identity_file} is missing or empty." >&2
         exit 1
     fi
+    [[ -n "${serial}" ]] && generate_args+=(--serial "${serial}")
 
-    echo "Plug in one YubiKey and follow the prompts."
-    identity="$(age-plugin-yubikey --generate --name dotfiles-admin --touch-policy cached)"
+    echo "Plug in the new YubiKey and follow the prompts."
+    identity="$(age-plugin-yubikey "${generate_args[@]}")"
     recipient="$(sed -n 's/^# *Recipient: //p' <<< "${identity}")"
 
     if [[ -z "${recipient}" ]]; then
@@ -483,14 +491,69 @@ _enroll_yubikey() {
         exit 1
     fi
 
-    mkdir -p "$(dirname "${ADMIN_IDENTITY_FILE}")"
-    printf '%s\n' "${identity}" >> "${ADMIN_IDENTITY_FILE}"
-    printf '%s\n' "${recipient}" >> "${ADMIN_PUB_FILE}"
+    if grep -qxF -- "${recipient}" "${ADMIN_PUB_FILE}" 2> /dev/null; then
+        echo "Recipient ${recipient} is already enrolled; re-keying."
+    else
+        printf '%s\n' "${recipient}" >> "${ADMIN_PUB_FILE}"
+        mkdir -p "$(dirname "${ADMIN_IDENTITY_FILE}")"
+        printf '%s\n' "${identity}" >> "${ADMIN_IDENTITY_FILE}"
+        chmod 600 "${ADMIN_IDENTITY_FILE}"
+    fi
+
     _gen_sops_config
-    _update_all_keys "${admin_key}"
+    if grep -q 'AGE-PLUGIN-YUBIKEY' "${identity_file}"; then
+        echo "Plug in the surviving admin YubiKey, then press Enter to re-key..."
+        read -r _
+    fi
+    _update_all_keys "${identity_file}"
 
     echo "Enrolled ${recipient} (identity: ${ADMIN_IDENTITY_FILE})."
-    echo "Keep ${admin_key} offline as the recovery key; re-run to enroll another YubiKey."
+    echo "Re-keyed all encrypted files using ${identity_file}."
+}
+
+_revoke_key() {
+    local pub="${1:-}" tmp
+
+    if [[ -z "${pub}" ]]; then
+        echo "usage: setup.sh revoke-key <age_pub>" >&2
+        exit 1
+    fi
+    if ! grep -qxF -- "${pub}" "${ADMIN_PUB_FILE}" 2> /dev/null; then
+        echo "${pub} is not an admin recipient in ${ADMIN_PUB_FILE}" >&2
+        exit 1
+    fi
+    if ! grep -vxF -- "${pub}" "${ADMIN_PUB_FILE}" | grep -q '^age'; then
+        echo "Refusing to revoke the last admin recipient." >&2
+        exit 1
+    fi
+
+    if ! _select_admin_identity; then
+        echo "No admin identity found; plug in a surviving admin YubiKey first." >&2
+        exit 1
+    fi
+    (
+        export SOPS_AGE_KEY_FILE="${_admin_identity}"
+        _sops --decrypt "${INDEX_FILE}" > /dev/null
+    ) || {
+        echo "Cannot decrypt ${INDEX_FILE} with ${_admin_identity}; refusing to revoke." >&2
+        exit 1
+    }
+
+    tmp="$(mktemp)"
+    grep -vxF -- "${pub}" "${ADMIN_PUB_FILE}" > "${tmp}"
+    mv "${tmp}" "${ADMIN_PUB_FILE}"
+
+    _gen_sops_config
+    _update_all_keys "${_admin_identity}"
+
+    if grep -rlaF -- "${pub}" "${ADMIN_PUB_FILE}" "${DOTFILES_DIR}/.sops.yaml" \
+        "${SALT_FILE}" "${INDEX_FILE}" "${HOSTS_DIR}" > /dev/null; then
+        echo "Revocation incomplete: ${pub} still appears in encrypted files." >&2
+        exit 1
+    fi
+
+    echo "Revoked ${pub}."
+    echo "Commit admin.pub, .sops.yaml, salt.sops.yaml, index.sops.json and hosts/*/*.sops"
 }
 
 _check_binaries() {
@@ -734,24 +797,28 @@ case "${1:-}" in
         ;;
     add-host)
         _require_sops
-        if [[ -f "${ADMIN_IDENTITY_FILE}" ]]; then
+        if [[ -s "${ADMIN_IDENTITY_FILE}" ]]; then
             export SOPS_AGE_KEY_FILE="${ADMIN_IDENTITY_FILE}"
             _require_bins age-plugin-yubikey
         fi
         _add_host "${2:-}" "${3:-}"
+        ;;
+    revoke-key)
+        _require_sops
+        _revoke_key "${2:-}"
         ;;
     gen-sops-config)
         _require_sops
         _gen_sops_config
         ;;
     enroll-yubikey)
-        _enroll_yubikey "${2:-}"
+        _enroll_yubikey "${2:-}" "${3:-}"
         ;;
     secure-admin-key)
         _secure_admin_key "${2:-}"
         ;;
     *)
-        echo "Usage: setup.sh [host-id|host-overlay|register-host|enroll-host|bootstrap-identity|scaffold <path>|add-host <hostname> <age-pubkey>|rekey-host [hostname]|gen-sops-config|enroll-yubikey [admin-key]|secure-admin-key <outfile>]" >&2
+        echo "Usage: setup.sh [host-id|host-overlay|register-host|enroll-host|bootstrap-identity|scaffold <path>|add-host <hostname> <age-pubkey>|revoke-key <age_pub>|rekey-host [hostname]|gen-sops-config|enroll-yubikey [admin-identity] [serial]|secure-admin-key <outfile>]" >&2
         exit 1
         ;;
 esac
