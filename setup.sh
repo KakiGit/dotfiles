@@ -741,7 +741,7 @@ _setup_smb() {
     else
         echo "smb: no ~/.config/smb/mounts.conf yet; create it with:"
         echo "  setup.sh scaffold smb/mounts.conf && sops-edit.sh smb/mounts.conf"
-        echo "  setup.sh scaffold smb/secrets/media && sops-edit.sh smb/secrets/media"
+        echo "  ./smb/smb.sh secret media   # writes /root/.config/smb/secrets/media"
     fi
 }
 

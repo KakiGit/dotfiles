@@ -69,8 +69,9 @@ traffic arrives as (check Firewall → Log View after the first connect).
 - [ ] `cifs-utils` installed (provides `mount.cifs`)
 - [ ] `FEATURES=vim,fish,starship,fzf,smb setup.sh`
 - [ ] `setup.sh scaffold smb/mounts.conf && sops-edit.sh smb/mounts.conf`
-- [ ] `setup.sh scaffold smb/secrets/media && sops-edit.sh smb/secrets/media`
-      (extra accounts: `cp smb/secrets/media.example smb/secrets/<name>.example` first)
+- [ ] `~/dotfiles/smb/smb.sh secret media`
+      (writes `/root/.config/smb/secrets/media`, root-only; extra accounts:
+      `smb.sh secret <name>` too)
 - [ ] Preview: `~/dotfiles/smb/smb.sh dry`
 - [ ] Install: `~/dotfiles/smb/smb.sh` (safe to re-run; prunes removed shares)
 
@@ -84,3 +85,7 @@ traffic arrives as (check Firewall → Log View after the first connect).
       unreachable
 - [ ] Firewall → Log View shows logged denies from each boundary
 - [ ] `mount | grep cifs` shows vers=3.1.1 and the expected ro/rw split
+- [ ] Mount points are under `/mnt/nas/...` (not `$HOME`) and only mount on
+      first access; boot/login never waits for the NAS
+- [ ] `sudo ls -l /root/.config/smb/secrets` shows `-rw------- root root` and
+      no copy exists under any user home

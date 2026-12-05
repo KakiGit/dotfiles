@@ -7,10 +7,14 @@
 #
 # smb.sh sources this file as root but with $HOME remapped to the invoking
 # user's home, so mountpoints stay portable across machines. Always applied:
-# vers=3.1.1, uid/gid, noexec, nosuid, nodev, iocharset=utf8. Extra options
+# vers=3.1.1, uid/gid, owner-only file/dir modes (0600/0700), soft, nofail,
+# noexec, nosuid, nodev, iocharset=utf8 and a 30s mount timeout. Extra options
 # are appended afterwards, so "ro" wins where it matters and
-# "credentials=<account>" points at ~/.config/smb/secrets/<account>.
+# "credentials=<account>" points at
+# /root/.config/smb/secrets/<account> (root:root 0600; create with
+# `smb.sh secret <account>`; never committed).
+# Keep mountpoints outside $HOME so login-time home scans never trigger them.
 # 203.0.113.10 is an RFC 5737 documentation address; use your NAS's.
 
-mount_share media //203.0.113.10/media "$HOME/nas/media" ro,credentials=media
-mount_share work  //203.0.113.10/work  "$HOME/nas/work"  credentials=personal
+mount_share media //203.0.113.10/media /mnt/nas/media ro,credentials=media
+mount_share work  //203.0.113.10/work  /mnt/nas/work  credentials=personal

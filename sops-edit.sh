@@ -34,6 +34,9 @@ main() {
             die "could not scaffold ${rel}; create a ${rel}.example template first"
     fi
 
+    grep -q '"sops"' "${encrypted}" ||
+        die "${encrypted} is not an encrypted sops file; remove it and re-run to scaffold"
+
     local status=0
     sops "${encrypted}" || status=$?
     case "${status}" in

@@ -18,6 +18,10 @@ admin-keys.txt
 admin-identity.txt
 *.sops.tmp.*
 
+# SMB credentials are created locally under /root, never committed
+hosts/*/smb/secrets/
+smb/secrets/
+
 # installer state
 identity.yml
 credentials.env
