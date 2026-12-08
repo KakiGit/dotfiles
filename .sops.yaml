@@ -7,6 +7,7 @@ creation_rules:
           - age1yubikey1qgsflcx3c29r8ayaurf20qr8pej8gjvmjjw8ygl3q7jajuwseq80xacltgl
           - age1yubikey1qfjn6kt2sva4aucxdh83ddcq2rtmp8sv046w45cr48lsrd8dt9ax5ldafuj
           - age1p3h38ultunxx4sse9y5vzmus3sggh8x0e0cqwaahggd3q35mapxs08d9cv
+          - age14687qgjkd39gvucjekwx59qn6wykdn9m6t96608ewrkxe996yfkqllzn2z
           - age1cpq56pvt54aqf74p86cr2h8pl2hu96elcm3ma0pwjhvpz0lkt4lsdwseh9
   - path_regex: '(^|/)index\.sops\.json$'
     key_groups:
@@ -21,6 +22,13 @@ creation_rules:
           - age1yubikey1qgsflcx3c29r8ayaurf20qr8pej8gjvmjjw8ygl3q7jajuwseq80xacltgl
           - age1yubikey1qfjn6kt2sva4aucxdh83ddcq2rtmp8sv046w45cr48lsrd8dt9ax5ldafuj
           - age1p3h38ultunxx4sse9y5vzmus3sggh8x0e0cqwaahggd3q35mapxs08d9cv
+  - path_regex: '(^|/)hosts/lkaawst2nbndbt4s/'
+    key_groups:
+      - age:
+          - age19wg7s645vy6jcqwcq8dzu9qpqx9e4zqvkzp3ackh3afwf3mv9u4se65ute
+          - age1yubikey1qgsflcx3c29r8ayaurf20qr8pej8gjvmjjw8ygl3q7jajuwseq80xacltgl
+          - age1yubikey1qfjn6kt2sva4aucxdh83ddcq2rtmp8sv046w45cr48lsrd8dt9ax5ldafuj
+          - age14687qgjkd39gvucjekwx59qn6wykdn9m6t96608ewrkxe996yfkqllzn2z
   - path_regex: '(^|/)hosts/txgdweypf4gq6lkd/'
     key_groups:
       - age:
