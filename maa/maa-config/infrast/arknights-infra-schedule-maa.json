@@ -1,615 +1,623 @@
 {
+  "description": "由可露希尔基建终端手动排班生成",
+  "planTimes": "3班",
+  "title": "手动排班 · 243",
   "plans": [
     {
-      "name": "Shift 1 · 12h",
+      "Fiammetta": {
+        "enable": false,
+        "order": "pre",
+        "target": ""
+      },
+      "drones": {
+        "enable": true,
+        "index": 1,
+        "order": "pre",
+        "room": "manufacture",
+        "rule": "all"
+      },
+      "duration": 720,
+      "name": "Shift 1",
       "rooms": {
+        "control": [
+          {
+            "autofill": false,
+            "operators": [
+              "Mon3tr",
+              "临光",
+              "寒芒克洛丝",
+              "明椒",
+              "炎狱炎熔"
+            ],
+            "skip": false,
+            "sort": false
+          }
+        ],
+        "dormitory": [
+          {
+            "autofill": false,
+            "operators": [
+              "月见夜",
+              "空爆",
+              "缠丸",
+              "史都华德",
+              "霜叶"
+            ],
+            "skip": false,
+            "sort": false
+          },
+          {
+            "autofill": false,
+            "operators": [
+              "食铁兽",
+              "豆苗",
+              "卡达",
+              "红云",
+              "国度"
+            ],
+            "skip": false,
+            "sort": false
+          },
+          {
+            "autofill": false,
+            "operators": [
+              "冰酿",
+              "杜宾",
+              "诗怀雅",
+              "伊桑",
+              "塞雷娅"
+            ],
+            "skip": false,
+            "sort": false
+          },
+          {
+            "autofill": true,
+            "operators": [
+              "Lancet-2"
+            ],
+            "skip": false,
+            "sort": false
+          }
+        ],
         "hire": [
           {
-            "skip": false,
-            "sort": true,
             "autofill": false,
             "operators": [
               "艾雅法拉"
-            ]
+            ],
+            "skip": false,
+            "sort": false
           }
         ],
-        "power": [
+        "manufacture": [
           {
-            "skip": false,
-            "sort": true,
             "autofill": false,
             "operators": [
-              "埃癸斯"
-            ]
+              "夜烟",
+              "清流",
+              "砾"
+            ],
+            "product": "Pure Gold",
+            "skip": false,
+            "sort": false
           },
           {
-            "skip": false,
-            "sort": true,
             "autofill": false,
             "operators": [
-              "格雷伊"
-            ]
+              "Castle-3",
+              "怒潮凛冬",
+              "酒神"
+            ],
+            "product": "Battle Record",
+            "skip": false,
+            "sort": false
           },
           {
-            "skip": false,
-            "sort": true,
             "autofill": false,
             "operators": [
-              "海霓"
-            ]
-          }
-        ],
-        "control": [
+              "斑点",
+              "苍苔",
+              "铅踝"
+            ],
+            "product": "Pure Gold",
+            "skip": false,
+            "sort": false
+          },
           {
-            "skip": false,
-            "sort": true,
             "autofill": false,
             "operators": [
-              "临光",
-              "冰酿",
-              "寒芒克洛丝",
-              "阿米娅",
-              "Mon3tr"
-            ]
+              "机械师",
+              "白雪",
+              "红豆"
+            ],
+            "product": "Battle Record",
+            "skip": false,
+            "sort": false
           }
         ],
         "meeting": [
           {
-            "skip": false,
-            "sort": true,
             "autofill": false,
             "operators": [
               "远山",
-              "12F"
-            ]
-          }
-        ],
-        "trading": [
-          {
+              "克莱门莎"
+            ],
             "skip": false,
-            "sort": true,
-            "product": "LMD",
-            "autofill": false,
-            "operators": [
-              "古米",
-              "月见夜",
-              "石英"
-            ]
-          },
-          {
-            "skip": false,
-            "sort": true,
-            "product": "LMD",
-            "autofill": false,
-            "operators": [
-              "夜刀",
-              "慕斯",
-              "空爆"
-            ]
-          }
-        ],
-        "dormitory": [
-          {
-            "skip": false,
-            "sort": true,
-            "autofill": true,
-            "operators": [
-              "岳羽由加莉",
-              "杜宾",
-              "诗怀雅",
-              "玫兰莎",
-              "缠丸"
-            ]
-          },
-          {
-            "skip": false,
-            "sort": true,
-            "autofill": true,
-            "operators": [
-              "虎狼丸",
-              "芬",
-              "史都华德",
-              "霜叶",
-              "食铁兽"
-            ]
-          },
-          {
-            "skip": false,
-            "sort": true,
-            "autofill": true,
-            "operators": [
-              "红云",
-              "蛇屠箱",
-              "豆苗",
-              "雷蛇",
-              "梅"
-            ]
-          },
-          {
-            "skip": false,
-            "sort": true,
-            "autofill": true,
-            "operators": [
-              "伊桑"
-            ]
-          }
-        ],
-        "processing": [
-          {
-            "skip": false,
-            "sort": true,
-            "autofill": false,
-            "operators": []
-          }
-        ],
-        "manufacture": [
-          {
-            "skip": false,
-            "sort": true,
-            "product": "Pure Gold",
-            "autofill": false,
-            "operators": [
-              "清流",
-              "砾",
-              "结城理"
-            ]
-          },
-          {
-            "skip": false,
-            "sort": true,
-            "product": "Battle Record",
-            "autofill": false,
-            "operators": [
-              "Castle-3",
-              "怒潮凛冬",
-              "酒神"
-            ]
-          },
-          {
-            "skip": false,
-            "sort": true,
-            "product": "Battle Record",
-            "autofill": false,
-            "operators": [
-              "机械师",
-              "白雪",
-              "红豆"
-            ]
-          },
-          {
-            "skip": false,
-            "sort": true,
-            "product": "Pure Gold",
-            "autofill": false,
-            "operators": [
-              "夜烟",
-              "斑点",
-              "苍苔"
-            ]
-          }
-        ]
-      },
-      "drones": {
-        "room": "manufacture",
-        "index": 1,
-        "order": "pre",
-        "enable": true
-      },
-      "Fiammetta": {
-        "order": "pre",
-        "enable": false,
-        "target": ""
-      },
-      "description": "本班 12 小时；由 ArknightsInfraCalc-v3 生成，可导入 MAA 自定义基建换班。"
-    },
-    {
-      "name": "Shift 2 · 6h",
-      "rooms": {
-        "hire": [
-          {
-            "skip": false,
-            "sort": true,
-            "autofill": false,
-            "operators": [
-              "艾雅法拉"
-            ]
+            "sort": false
           }
         ],
         "power": [
           {
-            "skip": false,
-            "sort": true,
-            "autofill": false,
-            "operators": [
-              "雷蛇"
-            ]
-          },
-          {
-            "skip": false,
-            "sort": true,
             "autofill": false,
             "operators": [
               "格雷伊"
-            ]
+            ],
+            "skip": false,
+            "sort": false
           },
           {
-            "skip": false,
-            "sort": true,
             "autofill": false,
             "operators": [
-              "THRM-EX"
-            ]
-          }
-        ],
-        "control": [
-          {
+              "海霓"
+            ],
             "skip": false,
-            "sort": true,
-            "autofill": false,
-            "operators": [
-              "阿米娅",
-              "冰酿",
-              "暴雨",
-              "杜宾",
-              "炎狱炎熔"
-            ]
-          }
-        ],
-        "meeting": [
-          {
-            "skip": false,
-            "sort": true,
-            "autofill": false,
-            "operators": [
-              "伺夜",
-              "远山"
-            ]
-          }
-        ],
-        "trading": [
-          {
-            "skip": false,
-            "sort": true,
-            "product": "LMD",
-            "autofill": false,
-            "operators": [
-              "玫兰莎",
-              "缠丸",
-              "芬"
-            ]
+            "sort": false
           },
           {
-            "skip": false,
-            "sort": true,
-            "product": "LMD",
             "autofill": false,
             "operators": [
-              "夜刀",
-              "慕斯",
-              "空爆"
-            ]
-          }
-        ],
-        "dormitory": [
-          {
+              "雷蛇"
+            ],
             "skip": false,
-            "sort": true,
-            "autofill": true,
-            "operators": [
-              "临光",
-              "寒芒克洛丝",
-              "Mon3tr",
-              "古米",
-              "月见夜"
-            ]
-          },
-          {
-            "skip": false,
-            "sort": true,
-            "autofill": true,
-            "operators": [
-              "石英",
-              "清流",
-              "砾",
-              "结城理",
-              "机械师"
-            ]
-          },
-          {
-            "skip": false,
-            "sort": true,
-            "autofill": true,
-            "operators": [
-              "白雪",
-              "红豆",
-              "埃癸斯",
-              "海霓",
-              "12F"
-            ]
-          },
-          {
-            "skip": false,
-            "sort": true,
-            "autofill": true,
-            "operators": []
+            "sort": false
           }
         ],
         "processing": [
           {
-            "skip": false,
-            "sort": true,
             "autofill": false,
-            "operators": []
+            "operators": [],
+            "skip": false,
+            "sort": false
+          }
+        ],
+        "recycle": [
+          {
+            "operators": [
+              "旅骨",
+              "行铃"
+            ],
+            "sort": false
+          }
+        ],
+        "trading": [
+          {
+            "autofill": false,
+            "operators": [
+              "冻河",
+              "可露希尔",
+              "石英"
+            ],
+            "product": "LMD",
+            "skip": false,
+            "sort": false
+          },
+          {
+            "autofill": false,
+            "operators": [
+              "古米",
+              "夜刀",
+              "慕斯"
+            ],
+            "product": "LMD",
+            "skip": false,
+            "sort": false
+          }
+        ]
+      }
+    },
+    {
+      "Fiammetta": {
+        "enable": false,
+        "order": "pre",
+        "target": ""
+      },
+      "drones": {
+        "enable": true,
+        "index": 1,
+        "order": "pre",
+        "room": "manufacture",
+        "rule": "all"
+      },
+      "duration": 360,
+      "name": "Shift 2",
+      "rooms": {
+        "control": [
+          {
+            "autofill": false,
+            "operators": [
+              "临光",
+              "冰酿",
+              "明椒",
+              "暴雨",
+              "歌蕾蒂娅"
+            ],
+            "skip": false,
+            "sort": false
+          }
+        ],
+        "dormitory": [
+          {
+            "autofill": false,
+            "operators": [
+              "冻河",
+              "可露希尔",
+              "石英",
+              "夜烟",
+              "清流"
+            ],
+            "skip": false,
+            "sort": false
+          },
+          {
+            "autofill": false,
+            "operators": [
+              "砾",
+              "斑点",
+              "苍苔",
+              "铅踝",
+              "格雷伊"
+            ],
+            "skip": false,
+            "sort": false
+          },
+          {
+            "autofill": false,
+            "operators": [
+              "雷蛇",
+              "Mon3tr",
+              "寒芒克洛丝",
+              "炎狱炎熔",
+              "克莱门莎"
+            ],
+            "skip": false,
+            "sort": false
+          },
+          {
+            "autofill": true,
+            "operators": [
+              "旅骨"
+            ],
+            "skip": false,
+            "sort": false
+          }
+        ],
+        "hire": [
+          {
+            "autofill": false,
+            "operators": [
+              "艾雅法拉"
+            ],
+            "skip": false,
+            "sort": false
           }
         ],
         "manufacture": [
           {
-            "skip": false,
-            "sort": true,
-            "product": "Pure Gold",
             "autofill": false,
             "operators": [
+              "乌尔比安",
               "史都华德",
-              "杰西卡",
-              "铅踝"
-            ]
+              "结城理"
+            ],
+            "product": "Pure Gold",
+            "skip": false,
+            "sort": false
           },
           {
-            "skip": false,
-            "sort": true,
-            "product": "Battle Record",
             "autofill": false,
             "operators": [
               "Castle-3",
               "怒潮凛冬",
               "酒神"
-            ]
+            ],
+            "product": "Battle Record",
+            "skip": false,
+            "sort": false
           },
           {
-            "skip": false,
-            "sort": true,
-            "product": "Battle Record",
             "autofill": false,
             "operators": [
-              "白面鸮",
-              "霜叶",
-              "食铁兽"
-            ]
-          },
-          {
-            "skip": false,
-            "sort": true,
+              "幽灵鲨",
+              "斯卡蒂",
+              "杏仁"
+            ],
             "product": "Pure Gold",
-            "autofill": false,
-            "operators": [
-              "夜烟",
-              "斑点",
-              "苍苔"
-            ]
-          }
-        ]
-      },
-      "drones": {
-        "room": "trading",
-        "index": 1,
-        "order": "pre",
-        "enable": true
-      },
-      "Fiammetta": {
-        "order": "pre",
-        "enable": false,
-        "target": ""
-      },
-      "description": "本班 6 小时；由 ArknightsInfraCalc-v3 生成，可导入 MAA 自定义基建换班。"
-    },
-    {
-      "name": "Shift 3 · 6h",
-      "rooms": {
-        "hire": [
-          {
             "skip": false,
-            "sort": true,
-            "autofill": false,
-            "operators": [
-              "伊桑"
-            ]
-          }
-        ],
-        "power": [
-          {
-            "skip": false,
-            "sort": true,
-            "autofill": false,
-            "operators": [
-              "埃癸斯"
-            ]
+            "sort": false
           },
           {
-            "skip": false,
-            "sort": true,
-            "autofill": false,
-            "operators": [
-              "雷蛇"
-            ]
-          },
-          {
-            "skip": false,
-            "sort": true,
-            "autofill": false,
-            "operators": [
-              "海霓"
-            ]
-          }
-        ],
-        "control": [
-          {
-            "skip": false,
-            "sort": true,
-            "autofill": false,
-            "operators": [
-              "临光",
-              "Mon3tr",
-              "寒芒克洛丝",
-              "杜宾",
-              "诗怀雅"
-            ]
-          }
-        ],
-        "meeting": [
-          {
-            "skip": false,
-            "sort": true,
-            "autofill": false,
-            "operators": [
-              "12F",
-              "梅"
-            ]
-          }
-        ],
-        "trading": [
-          {
-            "skip": false,
-            "sort": true,
-            "product": "LMD",
-            "autofill": false,
-            "operators": [
-              "古米",
-              "月见夜",
-              "石英"
-            ]
-          },
-          {
-            "skip": false,
-            "sort": true,
-            "product": "LMD",
-            "autofill": false,
-            "operators": [
-              "玫兰莎",
-              "缠丸",
-              "芬"
-            ]
-          }
-        ],
-        "dormitory": [
-          {
-            "skip": false,
-            "sort": true,
-            "autofill": true,
-            "operators": [
-              "岳羽由加莉",
-              "阿米娅",
-              "冰酿",
-              "暴雨",
-              "炎狱炎熔"
-            ]
-          },
-          {
-            "skip": false,
-            "sort": true,
-            "autofill": true,
-            "operators": [
-              "虎狼丸",
-              "夜刀",
-              "慕斯",
-              "空爆",
-              "杰西卡"
-            ]
-          },
-          {
-            "skip": false,
-            "sort": true,
-            "autofill": true,
-            "operators": [
-              "铅踝",
-              "Castle-3",
-              "怒潮凛冬",
-              "酒神",
-              "白面鸮"
-            ]
-          },
-          {
-            "skip": false,
-            "sort": true,
-            "autofill": true,
-            "operators": [
-              "夜烟",
-              "斑点",
-              "苍苔",
-              "格雷伊",
-              "THRM-EX"
-            ]
-          }
-        ],
-        "processing": [
-          {
-            "skip": false,
-            "sort": true,
-            "autofill": false,
-            "operators": []
-          }
-        ],
-        "manufacture": [
-          {
-            "skip": false,
-            "sort": true,
-            "product": "Pure Gold",
-            "autofill": false,
-            "operators": [
-              "清流",
-              "砾",
-              "结城理"
-            ]
-          },
-          {
-            "skip": false,
-            "sort": true,
-            "product": "Battle Record",
-            "autofill": false,
-            "operators": [
-              "史都华德",
-              "霜叶",
-              "食铁兽"
-            ]
-          },
-          {
-            "skip": false,
-            "sort": true,
-            "product": "Battle Record",
             "autofill": false,
             "operators": [
               "机械师",
               "白雪",
               "红豆"
-            ]
-          },
-          {
+            ],
+            "product": "Battle Record",
             "skip": false,
-            "sort": true,
-            "product": "Pure Gold",
+            "sort": false
+          }
+        ],
+        "meeting": [
+          {
             "autofill": false,
             "operators": [
-              "红云",
-              "蛇屠箱",
-              "豆苗"
-            ]
+              "远山",
+              "塞雷娅"
+            ],
+            "skip": false,
+            "sort": false
+          }
+        ],
+        "power": [
+          {
+            "autofill": false,
+            "operators": [
+              "国度"
+            ],
+            "skip": false,
+            "sort": false
+          },
+          {
+            "autofill": false,
+            "operators": [
+              "海霓"
+            ],
+            "skip": false,
+            "sort": false
+          },
+          {
+            "autofill": false,
+            "operators": [
+              "埃癸斯"
+            ],
+            "skip": false,
+            "sort": false
+          }
+        ],
+        "processing": [
+          {
+            "autofill": false,
+            "operators": [],
+            "skip": false,
+            "sort": false
+          }
+        ],
+        "recycle": [
+          {
+            "operators": [
+              "行铃",
+              "12F"
+            ],
+            "sort": false
+          }
+        ],
+        "trading": [
+          {
+            "autofill": false,
+            "operators": [
+              "月见夜",
+              "空爆",
+              "缠丸"
+            ],
+            "product": "LMD",
+            "skip": false,
+            "sort": false
+          },
+          {
+            "autofill": false,
+            "operators": [
+              "古米",
+              "夜刀",
+              "慕斯"
+            ],
+            "product": "LMD",
+            "skip": false,
+            "sort": false
           }
         ]
-      },
-      "drones": {
-        "room": "trading",
-        "index": 1,
-        "order": "pre",
-        "enable": true
-      },
+      }
+    },
+    {
       "Fiammetta": {
-        "order": "pre",
         "enable": false,
+        "order": "pre",
         "target": ""
       },
-      "description": "本班 6 小时；由 ArknightsInfraCalc-v3 生成，可导入 MAA 自定义基建换班。"
+      "drones": {
+        "enable": true,
+        "index": 1,
+        "order": "pre",
+        "room": "manufacture",
+        "rule": "all"
+      },
+      "duration": 360,
+      "name": "Shift 3",
+      "rooms": {
+        "control": [
+          {
+            "autofill": false,
+            "operators": [
+              "Mon3tr",
+              "冰酿",
+              "寒芒克洛丝",
+              "杜宾",
+              "诗怀雅"
+            ],
+            "skip": false,
+            "sort": false
+          }
+        ],
+        "dormitory": [
+          {
+            "autofill": true,
+            "operators": [],
+            "skip": false,
+            "sort": false
+          },
+          {
+            "autofill": true,
+            "operators": [],
+            "skip": false,
+            "sort": false
+          },
+          {
+            "autofill": true,
+            "operators": [],
+            "skip": false,
+            "sort": false
+          },
+          {
+            "autofill": true,
+            "operators": [],
+            "skip": false,
+            "sort": false
+          }
+        ],
+        "hire": [
+          {
+            "autofill": false,
+            "operators": [
+              "伊桑"
+            ],
+            "skip": false,
+            "sort": false
+          }
+        ],
+        "manufacture": [
+          {
+            "autofill": false,
+            "operators": [
+              "夜烟",
+              "清流",
+              "砾"
+            ],
+            "product": "Pure Gold",
+            "skip": false,
+            "sort": false
+          },
+          {
+            "autofill": false,
+            "operators": [
+              "史都华德",
+              "霜叶",
+              "食铁兽"
+            ],
+            "product": "Battle Record",
+            "skip": false,
+            "sort": false
+          },
+          {
+            "autofill": false,
+            "operators": [
+              "斑点",
+              "苍苔",
+              "铅踝"
+            ],
+            "product": "Pure Gold",
+            "skip": false,
+            "sort": false
+          },
+          {
+            "autofill": false,
+            "operators": [
+              "豆苗",
+              "卡达",
+              "红云"
+            ],
+            "product": "Battle Record",
+            "skip": false,
+            "sort": false
+          }
+        ],
+        "meeting": [
+          {
+            "autofill": false,
+            "operators": [
+              "克莱门莎",
+              "塞雷娅"
+            ],
+            "skip": false,
+            "sort": false
+          }
+        ],
+        "power": [
+          {
+            "autofill": false,
+            "operators": [
+              "格雷伊"
+            ],
+            "skip": false,
+            "sort": false
+          },
+          {
+            "autofill": false,
+            "operators": [
+              "国度"
+            ],
+            "skip": false,
+            "sort": false
+          },
+          {
+            "autofill": false,
+            "operators": [
+              "雷蛇"
+            ],
+            "skip": false,
+            "sort": false
+          }
+        ],
+        "processing": [
+          {
+            "autofill": false,
+            "operators": [],
+            "skip": false,
+            "sort": false
+          }
+        ],
+        "recycle": [
+          {
+            "operators": [
+              "旅骨",
+              "Lancet-2"
+            ],
+            "sort": false
+          }
+        ],
+        "trading": [
+          {
+            "autofill": false,
+            "operators": [
+              "冻河",
+              "可露希尔",
+              "石英"
+            ],
+            "product": "LMD",
+            "skip": false,
+            "sort": false
+          },
+          {
+            "autofill": false,
+            "operators": [
+              "月见夜",
+              "空爆",
+              "缠丸"
+            ],
+            "product": "LMD",
+            "skip": false,
+            "sort": false
+          }
+        ]
+      }
     }
-  ],
-  "title": "可露希尔基建终端 · 243",
-  "planTimes": "3班",
-  "description": "由 ArknightsInfraCalc-v3 生成；可导入 MAA 自定义基建换班。"
+  ]
 }
